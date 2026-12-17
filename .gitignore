@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+input/
+output/
+*.log
+*.tar.gz
+wallet.json
+.DS_Store
