@@ -8,10 +8,13 @@ order stays a small part of the curve, so a single spike or a thin new coin is n
 Entries are spaced in time so the six hour window sees a steady stream of round trips
 rather than a burst that pays fees on every coin at once.
 
-A held coin is sold whole when it reaches plus 35 percent, when it falls back from a peak
-of plus 20 percent, when it loses 12 percent, when it has stopped making progress, or when
-it has been held too long. Every order is checked against the per mint size cap, the open
-position cap, pending orders, completed curves and free cash before it is sent.
+A held coin is sold whole when it reaches plus 30 percent, when it falls back 8 percent
+from a peak of at least plus 15 percent, when it loses 10 percent, when it has stopped
+making progress, or when it has been held too long, and every order keeps its slippage
+tight so a fill far from the price the decision was made at is refused rather than taken.
+The run also spends at most 120 entries in total, so a long window cannot turn into an
+endless stream of round trips paying the curve fee. Every order is checked against the per
+mint size cap, the open position cap, pending orders, completed curves and free cash.
 """
 
 import os
@@ -42,6 +45,7 @@ MAX_AGE_SLOTS = 7200
 MAX_HOLD_SLOTS = 1800
 STAGNANT_SLOTS = 240
 ENTRY_COOLDOWN = 450
+MAX_ENTRIES = 120
 SCAN_LIMIT = 600
 
 
@@ -63,6 +67,7 @@ order = []
 head = 0
 last_entry = -10**9
 held = {}
+entries = 0
 
 
 def coin_for(mint, slot):
@@ -111,7 +116,7 @@ def traction(coin, slot, reserve):
 
 
 def on_batch(state, batch):
-    global head, last_entry
+    global head, last_entry, entries
     slot = batch["slot"]
     caps = state.hello["caps"]
     tx = state.tx_fee_lamports()
@@ -186,7 +191,7 @@ def on_batch(state, batch):
 
     free = state.free_cash_lamports()
     slots_left = caps["max_open_positions"] - state.committed_position_count()
-    if slots_left > 0 and slot - last_entry >= ENTRY_COOLDOWN:
+    if slots_left > 0 and entries < MAX_ENTRIES and slot - last_entry >= ENTRY_COOLDOWN:
         while head < len(order):
             old = coins.get(order[head])
             if old is None:
@@ -226,6 +231,7 @@ def on_batch(state, batch):
                 coins[best].bought = True
                 held[best] = [slot, 1.0]
                 last_entry = slot
+                entries += 1
     return orders
 
 

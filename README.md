@@ -11,12 +11,14 @@ Entries are spaced by a cooldown so the six hour window sees a steady stream of 
 than a burst. A held coin is sold whole at plus 30 percent, on a fall back from a plus 15 percent
 peak, at minus 10 percent, when it has stopped making progress, or when it has been held too long,
 and every order keeps its slippage tight so a fill that would land far from the price the decision
-was made at is refused instead of taken. Every order is checked against the per mint size cap, the
-open position cap, pending orders, completed curves and free cash. On the kit's dev window the bot
-completes about 227 round trips over 225 coins with a 4.2 percent maximum drawdown, which clears
-the guardrails of 20 coins and 50 percent drawdown, and it loses about 0.42 SOL to the 2.5 percent
-curve fee and the price impact, because after the replay's two slot latency the momentum signals in
-that window carry almost no forward edge. The vendor directory holds the kit's shim unchanged.
+was made at is refused instead of taken. A run spends at most 120 entries, which bounds the fee
+drag on a long window without touching a six hour one. Every order is checked against the per mint
+size cap, the open position cap, pending orders, completed curves and free cash. On the kit's dev
+window the bot completes 104 round trips over 102 coins with a 2.9 percent maximum drawdown, which
+clears the guardrails of 20 coins and 50 percent drawdown, and it loses about 0.24 SOL to the 2.5
+percent curve fee and the price impact, because after the replay's two slot latency the momentum
+signals in that window carry almost no forward edge. The vendor directory holds the kit's shim
+unchanged.
 
 [![make.fun contest](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123.svg)](https://make.fun/bounty/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123)
 [![contest rank](https://make.fun/badge/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123/gagbe88/pump-paper-sprint-dec17/rank.svg)](https://make.fun/bounty/u-bryanphan-pump-fun-6h-paper-sprint-dec-17-87d6f123)
